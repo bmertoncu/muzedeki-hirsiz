@@ -1881,7 +1881,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: e51611e84e75e4bfa8c57cea1bacf019, type: 2}
+  - {fileID: 2100000, guid: 10bc1c4869006dc418826717541e43cb, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1937,7 +1937,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 967368939}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: add0e43ed9990244982d891e2e0f05ce, type: 3}
+  m_Script: {fileID: 11500000, guid: 0b3861bb21233f544aaf9dae26364eaa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Spinner
   rotationSpeed: 1
@@ -1950,7 +1950,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 967368939}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: add0e43ed9990244982d891e2e0f05ce, type: 3}
+  m_Script: {fileID: 11500000, guid: 0b3861bb21233f544aaf9dae26364eaa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Spinner
   rotationSpeed: 1
@@ -2245,7 +2245,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: e51611e84e75e4bfa8c57cea1bacf019, type: 2}
+  - {fileID: 2100000, guid: 10bc1c4869006dc418826717541e43cb, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2359,7 +2359,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: e51611e84e75e4bfa8c57cea1bacf019, type: 2}
+  - {fileID: 2100000, guid: 10bc1c4869006dc418826717541e43cb, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

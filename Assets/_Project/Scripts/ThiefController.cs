@@ -32,11 +32,13 @@ public class ThiefController : MonoBehaviour
     private Vector3 currentVelocity;
     private float grip = 1f;
     private float verticalVelocity;
+    private ThiefAnimator anim;        // W09: optional, shows jump and hit
 
     void Awake()
     {
         Application.targetFrameRate = 60;
         controller = GetComponent<CharacterController>();
+        anim = GetComponent<ThiefAnimator>();
         if (carryPoint == null)
         {
             Transform found = transform.Find("CarryPoint");
@@ -93,6 +95,7 @@ public class ThiefController : MonoBehaviour
             if (jumpPressed)
             {
                 verticalVelocity = GetCurrentJumpForce();
+                if (anim != null) anim.Jumped();
             }
         }
         else
@@ -170,6 +173,7 @@ public class ThiefController : MonoBehaviour
         if (IsCarrying())
         {
             Debug.LogWarning("[Güvenlik Kamerası] ALARM! Eser kafandan düştü!");
+            if (anim != null) anim.Hit();
             carriedArt.Drop();
             carriedArt = null;
         }

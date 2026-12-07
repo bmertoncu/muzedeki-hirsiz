@@ -7,13 +7,16 @@ public class GameOver : MonoBehaviour
     // the big text in the middle of the panel
     [SerializeField] private TMP_Text resultText;
 
+    // each game keeps its own best score under this name
+    [SerializeField] private string bestKey = "best";
+
     // the Round calls this when the round ends
     public void Show(string message, int score)
     {
         // the best score is kept on this computer
-        int best = PlayerPrefs.GetInt("best", 0);
+        int best = PlayerPrefs.GetInt(bestKey, 0);
         if (score > best) best = score;
-        PlayerPrefs.SetInt("best", best);
+        PlayerPrefs.SetInt(bestKey, best);
 
         resultText.text = message + "\nScore " + score + "\nBest " + best;
         gameObject.SetActive(true);   // the panel appears

@@ -44,7 +44,7 @@ public class ArtPiece : MonoBehaviour
             rb.AddForce(push * 4f, ForceMode.Impulse);
         }
 
-        if (TryGetComponent<Bobber>(out var bobber)) bobber.enabled = true;
+        // Bobber stays off: it would pull the art back to its old place instead of letting it fall
 
         canPickUpAt = Time.time + 0.6f;
     }

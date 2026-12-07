@@ -10,6 +10,9 @@ public class ExitDoor : MonoBehaviour
     [Tooltip("Bölüm tamamlandıktan sonra yeni sahneye geçmeden önceki bekleme süresi (saniye).")]
     [SerializeField] private float delayBeforeNextScene = 1.5f;
 
+    [Tooltip("W07: doluysa skor tutulur ve bölüm sonunda bitiş ekranı açılır.")]
+    [SerializeField] private Round round;
+
     private bool levelFinished = false;
 
     private void OnTriggerEnter(Collider other)
@@ -24,6 +27,8 @@ public class ExitDoor : MonoBehaviour
                 ArtPiece art = thief.HandOverArt();
                 if (art != null)
                 {
+                    // W07: heavier art pays more
+                    if (round != null) round.AddPoints(art.TryGetComponent<EsyaOzellikleri>(out var esya) ? esya.agirlik : 1);
                     Destroy(art.gameObject);
                 }
 
@@ -32,6 +37,7 @@ public class ExitDoor : MonoBehaviour
                     thief.hasEscaped = true;
                     levelFinished = true;
                     Debug.Log("<color=green>[MÜZEDEKİ HIRSIZ] TEBRİKLER! TÜM SANAT ESERLERİNİ ÇALIP BÖLÜMÜ TAMAMLADINIZ! helal  olsun </color>");
+                    if (round != null) round.EndRound("Kaçtın!");
                     TriggerNextLevel();
                 }
                 else

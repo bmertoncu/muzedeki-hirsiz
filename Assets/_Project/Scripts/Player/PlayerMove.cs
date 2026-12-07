@@ -25,10 +25,12 @@ public class PlayerMove : MonoBehaviour
     private Vector3 direction;
     private float grip = 1f;
     private bool isGrounded;
+    private PlayerAnimator anim;   // W09: shows the jump
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        anim = GetComponent<PlayerAnimator>();
         if (InputSystem.actions != null)
         {
             moveAction = InputSystem.actions.FindAction("Move");
@@ -82,6 +84,7 @@ public class PlayerMove : MonoBehaviour
         {
             rb.linearVelocity = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z);
             rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+            if (anim != null) anim.Jumped();   // W09: and the body shows it
         }
     }
 
