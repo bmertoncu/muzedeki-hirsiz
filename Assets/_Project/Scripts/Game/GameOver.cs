@@ -18,13 +18,30 @@ public class GameOver : MonoBehaviour
         if (score > best) best = score;
         PlayerPrefs.SetInt(bestKey, best);
 
-        resultText.text = message + "\nScore " + score + "\nBest " + best;
+        ArtifactCounter counter = FindFirstObjectByType<ArtifactCounter>();
+        string artifactLine = string.Empty;
+
+        if (counter != null)
+        {
+            int collected = ArtifactCounter.TotalArtifactsAcrossLevels > counter.TotalArtifacts
+                ? ArtifactCounter.TotalCollectedAcrossLevels
+                : counter.CollectedArtifacts;
+            int total = ArtifactCounter.TotalArtifactsAcrossLevels > counter.TotalArtifacts
+                ? ArtifactCounter.TotalArtifactsAcrossLevels
+                : counter.TotalArtifacts;
+
+            artifactLine = $"\n{collected} / {total} eser topladınız";
+        }
+
+        resultText.text = $"{message}{artifactLine}\nSkor: {score}\nEn İyi: {best}";
         gameObject.SetActive(true);   // the panel appears
     }
 
     // the Play again button calls this
     public void Restart()
     {
+        ArtifactCounter.RemoveCurrentLevelFromTotals(FindFirstObjectByType<ArtifactCounter>());
+
         // the Round stopped time: start it again first
         Time.timeScale = 1f;
         BackgroundMusic.Play();
