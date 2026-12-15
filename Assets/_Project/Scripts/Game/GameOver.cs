@@ -27,6 +27,7 @@ public class GameOver : MonoBehaviour
     {
         // the Round stopped time: start it again first
         Time.timeScale = 1f;
+        BackgroundMusic.Play();
 
         // load the scene we are in once more: a fresh round
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);

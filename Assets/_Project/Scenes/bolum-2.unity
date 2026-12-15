@@ -129,6 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 25911679}
   - component: {fileID: 25911678}
+  - component: {fileID: 25911680}
   m_Layer: 0
   m_Name: BackgroundMusic
   m_TagString: Untagged
@@ -233,6 +234,18 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &25911680
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 25911677}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7c4e9b2d1f04839a65e8c2d9f1b4e07, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BackgroundMusic
 --- !u!4 &25911679
 Transform:
   m_ObjectHideFlags: 0

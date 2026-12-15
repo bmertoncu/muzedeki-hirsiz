@@ -40,6 +40,7 @@ public class TimerManager : MonoBehaviour
 
             Debug.Log("Süre Bitti!");
 
+            BackgroundMusic.Stop();
             Time.timeScale = 0f;
         }
     }

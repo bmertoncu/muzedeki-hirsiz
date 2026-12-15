@@ -45,6 +45,7 @@ public class Round : MonoBehaviour
     {
         if (over) return;
         over = true;
+        BackgroundMusic.Stop();
         Time.timeScale = 0f;      // stop the world
         gameOver.Show(message, score);
     }

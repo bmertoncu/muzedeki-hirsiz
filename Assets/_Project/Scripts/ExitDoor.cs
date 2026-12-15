@@ -140,6 +140,10 @@ public class ExitDoor : MonoBehaviour
 
             Invoke(nameof(LoadNextLevel), delayBeforeNextScene);
         }
+        else
+        {
+            BackgroundMusic.Stop();
+        }
     }
 
     private void LoadNextLevel()
