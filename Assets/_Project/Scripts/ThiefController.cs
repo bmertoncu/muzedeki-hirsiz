@@ -32,6 +32,7 @@ public class ThiefController : MonoBehaviour
     [SerializeField] private AudioClip dropSound;
     [SerializeField] private AudioClip deliverSound;
     [SerializeField] private AudioClip hitSound;
+    [SerializeField] private AudioClip jumpSound;
 
     private CharacterController controller;
     private Vector3 moveDirection;
@@ -111,6 +112,7 @@ public class ThiefController : MonoBehaviour
             {
                 verticalVelocity = GetCurrentJumpForce();
                 if (anim != null) anim.Jumped();
+                PlaySound(jumpSound);
             }
         }
         else
