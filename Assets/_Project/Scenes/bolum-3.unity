@@ -1471,6 +1471,10 @@ MonoBehaviour:
   totalArtInLevel: 4
   isCaught: 0
   hasEscaped: 0
+  pickupSound: {fileID: 8300000, guid: c8e48383cd6cbe743b22622f639ac551, type: 3}
+  dropSound: {fileID: 8300000, guid: c8e48383cd6cbe743b22622f639ac551, type: 3}
+  deliverSound: {fileID: 8300000, guid: 8b8a5383f0ac3cc4ca0238c9968f8f35, type: 3}
+  hitSound: {fileID: 8300000, guid: 842463b41fe33a6409d61d3f9a4b9055, type: 3}
 --- !u!1 &100000054
 GameObject:
   m_ObjectHideFlags: 0

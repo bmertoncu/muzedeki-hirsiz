@@ -27,18 +27,33 @@ public class ThiefController : MonoBehaviour
     public bool isCaught = false;
     public bool hasEscaped = false;
 
+    [Header("Ses Efektleri")]
+    [SerializeField] private AudioClip pickupSound;
+    [SerializeField] private AudioClip dropSound;
+    [SerializeField] private AudioClip deliverSound;
+    [SerializeField] private AudioClip hitSound;
+
     private CharacterController controller;
     private Vector3 moveDirection;
     private Vector3 currentVelocity;
     private float grip = 1f;
     private float verticalVelocity;
     private ThiefAnimator anim;        // W09: optional, shows jump and hit
+    private AudioSource audioSource;
 
     void Awake()
     {
         Application.targetFrameRate = 60;
         controller = GetComponent<CharacterController>();
         anim = GetComponent<ThiefAnimator>();
+        audioSource = GetComponent<AudioSource>();
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+        }
+        audioSource.playOnAwake = false;
+        audioSource.spatialBlend = 0f;
+
         if (carryPoint == null)
         {
             Transform found = transform.Find("CarryPoint");
@@ -150,6 +165,7 @@ public class ThiefController : MonoBehaviour
 
         carriedArt = art;
         art.PickUp(carryPoint != null ? carryPoint : transform);
+        PlaySound(pickupSound);
         Debug.Log($"[Hırsız] {art.name} kafaya alındı!");
     }
 
@@ -164,6 +180,7 @@ public class ThiefController : MonoBehaviour
 
         carriedArt.Drop();
         carriedArt = null;
+        PlaySound(dropSound);
     }
 
     public void SpotByCamera()
@@ -174,6 +191,7 @@ public class ThiefController : MonoBehaviour
         {
             Debug.LogWarning("[Güvenlik Kamerası] ALARM! Eser kafandan düştü!");
             if (anim != null) anim.Hit();
+            PlaySound(hitSound);
             carriedArt.Drop();
             carriedArt = null;
         }
@@ -186,7 +204,16 @@ public class ThiefController : MonoBehaviour
         ArtPiece delivered = carriedArt;
         carriedArt = null;
         totalDeliveredArt++;
+        PlaySound(deliverSound);
         Debug.Log($"<color=cyan>[Müze Çıkışı] Eser kaçırıldı! ({totalDeliveredArt}/{totalArtInLevel})</color>");
         return delivered;
+    }
+
+    private void PlaySound(AudioClip clip)
+    {
+        if (audioSource != null && clip != null)
+        {
+            audioSource.PlayOneShot(clip);
+        }
     }
 }
