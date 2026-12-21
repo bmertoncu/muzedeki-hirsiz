@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Audio;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -33,6 +34,7 @@ public class ThiefController : MonoBehaviour
     [SerializeField] private AudioClip deliverSound;
     [SerializeField] private AudioClip hitSound;
     [SerializeField] private AudioClip jumpSound;
+    [SerializeField] private AudioMixerGroup sfxGroup;   // W10: the SFX group of the mixer
 
     private CharacterController controller;
     private Vector3 moveDirection;
@@ -54,6 +56,7 @@ public class ThiefController : MonoBehaviour
         }
         audioSource.playOnAwake = false;
         audioSource.spatialBlend = 0f;
+        if (sfxGroup != null) audioSource.outputAudioMixerGroup = sfxGroup;
 
         if (carryPoint == null)
         {
