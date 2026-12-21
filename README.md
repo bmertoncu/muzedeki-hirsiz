@@ -26,7 +26,7 @@ Ağır eser taşırken (hırsız 1 + eser ağırlığı toplamı 4 ve üstü) z�
 |---|---|
 | bolum-1 | Eser toplama, güvenlik kameraları, dolaşan güvenlik görevlisi |
 | bolum-2 | Koni (3D) kameralar, kaygan ıslak zemin, ağırlıklı zıplama |
-| bolum-3 | S şeklinde yol, iki güvenlik görevlisi, ıslak kısayollar, süre ve skor, bitiş ekranı |
+| bolum-3 | S şeklinde yol, iki devriye görevlisi, kovalayan görevli dalgaları, ıslak kısayollar, süre ve skor, bitiş ekranı |
 | main | Ders örneği alanı (Cube Courier) |
 
 ## Haftalara göre yapılanlar
@@ -39,6 +39,7 @@ Ağır eser taşırken (hırsız 1 + eser ağırlığı toplamı 4 ve üstü) z�
 | W08 | Telafi dersi: UI paketi (`UI_added`), W09 commit'inde işlendi |
 | W09 | Karakter animasyonları (bekle, yürü, zıpla, irkil), bölüm 3 |
 | W10 | Arka plan müziği, ses efektleri, teslim kutlaması (altın parçacık ve `+puan`), bitiş sesi, Audio Mixer ve ses ayarları |
+| W11 | NavMesh, kovalayan görevli (devriye ve kovalama), 3 dalga, bölümlere göre artan zorluk |
 
 ## W10: Ses ve geri bildirim
 - **Ses efektleri:** eser alma, bırakma, teslim, yakalanma (kameraya girme), zıplama, bitiş
@@ -53,6 +54,38 @@ Ağır eser taşırken (hırsız 1 + eser ağırlığı toplamı 4 ve üstü) z�
 
 **Sessiz test** (sesi kapatıp oynamak):
 - Sadece görüntüden ne olduğu anlaşılıyor mu? _(test sonucu yazılacak)_
+
+## W11: Düşmanlar ve dalgalar
+
+### Zorluk eğrisi (bölüm bölüm)
+Bölümler ilerledikçe kameralar azalır, kovalayan görevliler artar ve hızlanır.
+
+| Bölüm | Kamera | Devriye görevlisi | Kovalayan görevli |
+|---|---|---|---|
+| bolum-1 | 4 | 1 | yok |
+| bolum-2 | 3 | 1 | 1 tane, yavaş (2.2 m/s), kısa görüş (5 m) |
+| bolum-3 | 2 | 2 | 3 dalga: 10. sn'de 1, 35. sn'de 2, 60. sn'de 2 görevli, hızları 3.2, 3.8, 4.4 m/s, görüş 8 m |
+
+Hırsız 6 m/s koşar, bu yüzden en hızlı görevliden bile kaçılabilir.
+
+### Enemy rules (düşman kuralları)
+- **Ne istiyor:** Sadece **eser taşıyan** hırsızı kovalar. Eliniz boşsa sizi kovalamaz ("eser taşıyorsan avlanırsın, eli boşsan güvendesin").
+- **Ne zaman kovalar:** Sizi eser taşırken **görüş menzilinin** (8 m, bolum-2'de 5 m) içinde görürse.
+- **Ne zaman vazgeçer:** Aranız **bırakma menzilinden** (12 m, bolum-2'de 8 m) açılırsa ya da eseri bırakırsanız / teslim ederseniz. İki menzil olmasının sebebi görevlinin sürekli kovala-bırak arasında titrememesi.
+- **Dokunursa:** Eser kafanızdan düşer (kameranın yakalamasıyla aynı etki).
+- **Devriye:** Kovalamadığı zaman 4 devriye noktasından birini rastgele seçip oraya yürür.
+- **Dalgalar:** Bolum-3'te 3 kapıdan dalgalar gelir. Ekranın üstünde "Dalga 1/3" yazar ve uyarı sesi çalar.
+
+### Difficulty notes (üç tur testinden sonra doldurulacak)
+Her tur 120 sn, teslim sayıları süreyi 3 parçaya bölerek yazılacak:
+
+| Tur | 0:00-0:40 | 0:40-1:20 | 1:20-2:00 | Not |
+|---|---|---|---|---|
+| 1 | _yazılacak_ | _yazılacak_ | _yazılacak_ | |
+| 2 | _yazılacak_ | _yazılacak_ | _yazılacak_ | |
+| 3 | _yazılacak_ | _yazılacak_ | _yazılacak_ | |
+
+Değerlendirme: son bölümde ilk bölümle aynı sayıda teslim varsa eğri düz (dalgaları güçlendir). Son bölümde hiç teslim yoksa duvar (son dalgayı küçült/yavaşlat). Turlar arası toplam artıyorsa eğri doğru. Neyi değiştirdiğimiz: _yazılacak_
 
 ## Yapay zeka kullanımı
 Derste yapay zeka kullanımının belirtilmesi gerektiği için not düşüyoruz: proje boyunca bazı bölümlerde (kod açıklama, hata ayıklama, çalışma notları, bazı kod parçaları) Claude (Anthropic) yardımcı olarak kullanıldı. Hangi kodların nasıl çalıştığını ekip olarak açıklayabiliriz.
