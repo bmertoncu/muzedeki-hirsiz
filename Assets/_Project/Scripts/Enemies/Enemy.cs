@@ -9,6 +9,7 @@ public class Enemy : MonoBehaviour
     // two distances: at sightRange it sees you, past loseRange it gives up
     [SerializeField] private float sightRange = 8f;
     [SerializeField] private float loseRange = 12f;
+    [SerializeField] private float eyeHeight = 0.5f;
 
     private NavMeshAgent agent;      // its legs
     private Transform player;        // the one it chases
@@ -54,8 +55,8 @@ public class Enemy : MonoBehaviour
         float distance = Vector3.Distance(transform.position, player.position);
         bool wants = thief == null || thief.IsCarrying();
 
-        // Patrol -> Chase: it wants you, and you are close
-        if (!chasing && wants && distance < sightRange) chasing = true;
+        // Patrol -> Chase: it wants you, you are close, and no wall blocks line of sight
+        if (!chasing && wants && distance < sightRange && CanSeePlayer()) chasing = true;
 
         // Chase -> Patrol: it does not want you, or you got away
         if (chasing && (!wants || distance > loseRange))
@@ -81,5 +82,25 @@ public class Enemy : MonoBehaviour
     bool Arrived()
     {
         return !agent.pathPending && agent.remainingDistance < 0.5f;
+    }
+
+    // checks if there is an unobstructed line of sight between the enemy and the player
+    bool CanSeePlayer()
+    {
+        Vector3 origin = transform.position + Vector3.up * eyeHeight;
+        Vector3 target = player.position + Vector3.up * eyeHeight;
+
+        if (Physics.Linecast(origin, target, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore))
+        {
+            // Ignore the player's own collider and the enemy's own collider
+            if (hit.transform == player || hit.transform.IsChildOf(player) ||
+                hit.transform == transform || hit.transform.IsChildOf(transform))
+            {
+                return true;
+            }
+            return false;
+        }
+
+        return true;
     }
 }
