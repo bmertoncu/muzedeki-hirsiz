@@ -33,13 +33,58 @@ Ağır eser taşırken (hırsız 1 + eser ağırlığı toplamı 4 ve üstü) z�
 | Hafta | Yapılan |
 |---|---|
 | W01-W03 | Sahne kurulumu, nesneler, Detect → Who? → Act kalıbı (tetikleyiciler) |
-| W04 | Eser alıp bırakma (E), hızlanma, kaygan zemin, dolaşan görevli |
+| W04 | Eser alıp bırakma (E), hızlanma, zıplama (`PlayerJump`), kaygan zemin, dolaşan görevli |
 | W05-W06 | Takip kamerası, kamera titreşimi, kamera bölgesi, kargo pad'leri, hafif/ağır kargo |
 | W07 | HUD (skor ve süre), tur sayacı, bitiş ekranı, Play again, en iyi skor |
 | W08 | Telafi dersi: UI paketi (`UI_added`), W09 commit'inde işlendi |
 | W09 | Karakter animasyonları (bekle, yürü, zıpla, irkil), bölüm 3 |
 | W10 | Arka plan müziği, ses efektleri, teslim kutlaması (altın parçacık ve `+puan`), bitiş sesi, Audio Mixer ve ses ayarları |
 | W11 | NavMesh, kovalayan görevli (devriye ve kovalama), 3 dalga, bölümlere göre artan zorluk |
+
+## W02: Fiiller (Verbs)
+Oyundaki temel eylemler ve etkileştikleri unsurlar:
+
+- **Taşı (Carry):**
+  1. Sanat eserleri / kargo kutuları (üzerinden geçince başın üstündeki `CarryPoint`'e alınır).
+  2. Ağırlık farkı (ağır eser taşırken zıplama alçalır; `main` sahnesinde kuryenin `Rigidbody.mass` değeri artar).
+  3. Çıkış kapısı / teslim bölgesi (eseri elden teslim edip puan/ilerleme kazandırır).
+- **Bırak (Drop — E):**
+  1. Kovalayan güvenlik görevlileri (eseri yere bırakınca görevli kovalamayı bırakır).
+  2. Güvenlik kameraları (görüş konisine eserle yakalanmadan önce stratejik bırakma yapılabilir).
+  3. Tekrar alma gecikmesi (`0.5–0.6 sn` bekleme süresi sayesinde bırakılan eser anında geri yapışmaz).
+- **Zıpla (Jump — Space):**
+  1. Zemin ve platformlar (`Ground` katmanı üzerinde `Raycast` veya `CharacterController.isGrounded` kontrolü).
+  2. Kaygan ıslak zemin / buz şeritleri (üzerinden atlayarak kontrol kaybını azaltma).
+  3. Ağır eser kısıtı (ağır eser taşırken zıplama yüksekliği belirgin biçimde düşer).
+- **Kaçın (Avoid):**
+  1. Tarayan güvenlik kameraları (`Sweeper` + `VisionCone` + `SecurityZone`).
+  2. Devriye gezen ve kovalayan güvenlik görevlileri (`Patroller`, `Enemy`).
+  3. Kaygan zeminler (`WetFloor`, `Slippery`).
+
+## W04-W05: Hissiyat Notları (Feel Notes)
+### Hareket ve zıplama sayıları
+- **Hareket hızı (`moveSpeed = 6` / `maxSpeed = 5`):** Haritayı sıkmadan geçecek kadar hızlı, ancak kamera konilerinin ve devriye görevlilerinin zamanlamasını okumaya izin verecek kadar kontrollü.
+- **İvmelenme (`acceleration = 12` / `40`):** Hızlı tepki verir ama yön değiştirirken küçük bir akışkanlık bırakır; kaygan zeminde `grip` çarpanı ile belirgin şekilde yumuşar.
+- **Dönüş hızı (`rotationSpeed = 14` / `turnSpeed = 720`):** Hırsız baktığı yönü anında belli eder, köşe dönüşlerinde gecikme hissettirmez.
+- **Zıplama kuvveti (`jumpForce = 6.5`, ağır yükte `lowJumpForce = 0.5`; `main` sahnesinde `PlayerJump.jumpForce = 5`):** Normalde net ve tok bir sıçrama verir; ağır eser taşırken zıplamayı kısıtlayarak rota seçimine anlam katar.
+- **Kaygan zemin sürtünmesi (`WetFloor.grip = 0.3`, `Slippery.grip = 0.04`):** Islak zeminde savrulma hissi verir ama tamamen kontrolsüz değildir; buz şeridinde ise (`0.04`) giriş yönünü önceden planlamak gerekir.
+
+### Kamera ayarları
+- **Müze bölümleri (`bolum-1/2/3` — `CameraOcclusionController`):** Üstten açılı takip kamerası odayı ve güvenlik kameralarının tarama konilerini rahat okutur; hırsız duvar veya sütun arkasına geçtiğinde kamera açısı dinamik olarak değişerek karakteri görünür tutar.
+- **Ders sahnesi (`main` — Cinemachine 3):** `CM_Follow` (mesafe `14`, eğim `40°`, damping `1, 1, 1`, dead zone `0.1 x 0.1`, lookahead `0.4 sn`) hareket yönünü önceden gösterir. Rampa bölgesine (`RampZone` / `CameraZone`) girildiğinde `CM_Ramp` (mesafe `16`, daha dik açı `60°`) devreye girer. Tehlikeye çarpınca `Hazard` üzerindeki `CinemachineImpulseSource` + `CM_Follow` üzerindeki `CinemachineImpulseListener` kısa bir kamera sarsıntısı üretir.
+
+## W06: Denge Notları (Balance Notes)
+- **Hafif vs. Ağır kargo (`CT_Light` / `CT_Heavy` ScriptableObject):** `CT_Light` (`1 puan`, `0 kg` ek ağırlık) hızlı ve güvenli puan getirir; `CT_Heavy` (`3 puan`, `+1 kg` ek ağırlık) daha riskli ama 3 kat değerlidir. `Cargo_Heavy` prefab varyantı turuncu renk, daha büyük ölçek ve daha ağır/yavaş sallanma (`Bobber`) ile görsel olarak ayrışır.
+- **Yeniden doğma süresi (`CargoSpawner.delay = 4 sn`):** Aynı noktada bekleyip puan kasmayı engeller, oyuncuyu haritadaki diğer kargo noktalarına yönlendirir.
+- **Müze ağırlık eşiği (`hirsizAgirligi 1 + eser agirlik >= 4`):** Turkuaz hafif eserlerde (`agirlik = 1`, toplam `2`) normal zıplama korunur; turuncu ağır eserlerde (`agirlik = 3`, toplam `4`) zıplama alçalır ve oyuncu ıslak zemin/kamera rotasında daha dikkatli olmak zorunda kalır.
+
+## W09: Animasyon Hissi Notları (Freeze-Frame Test)
+- **Root + Visual ayrımı:** Fizik ve çarpışma kök objede (`Hirsiz_Karakter` / `Player`), animasyonlar ayak hizasındaki (`0, -1, 0`) `Visual` çocuğunda çalışır (`Apply Root Motion` kapalı).
+- **Bekleme (`Courier_Idle`):** Hafif nefes alma (Scale Y `1.0 → 1.05 → 1.0`) — karakterin canlı ve komuta hazır olduğunu gösterir.
+- **Yürüme (`Courier_Walk`):** Sağa-sola paytak sallanma (Rotation Z `+6° / -6°`, `Has Exit Time` kapalı, geçiş `0.1 sn`) — hareket yönü ve hızını uzaktan kamerada bile okunaklı kılar.
+- **Zıplama (`Courier_Jump`):** Kalkışta uzama (`0.8 × 1.25`), inişte ezilme (`1.15 × 0.85`), döngüsüz (`Loop Time` kapalı) — zıplama anını net biçimde ayırır.
+- **İrkilme (`Hirsiz_Irkilme`):** Kamera veya görevliye yakalanınca `Hit` tetikleyicisiyle oynar.
+- **Bitiş ekranı (`GameOver_Show`):** `Canvas Group` Alpha + Scale animasyonu `Update Mode: Unscaled Time` ile çalıştığı için `Time.timeScale = 0` iken bile yumuşakça açılır.
 
 ## W10: Ses ve geri bildirim
 - **Ses efektleri:** eser alma, bırakma, teslim, yakalanma (kameraya girme), zıplama, bitiş

@@ -20,7 +20,7 @@ public class PlayerAnimator : MonoBehaviour
         animator.SetFloat("MoveSpeed", v.magnitude);
     }
 
-    // PlayerMove calls this at the moment of the jump
+    // PlayerJump calls this at the moment of the jump
     public void Jumped()
     {
         animator.SetTrigger("Jump");

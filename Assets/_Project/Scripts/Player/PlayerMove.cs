@@ -3,12 +3,10 @@ using UnityEngine.InputSystem;
 
 public class PlayerMove : MonoBehaviour
 {
-    [Header("Hareket ve Zıplama")]
+    [Header("Hareket")]
     [SerializeField] private float maxSpeed = 5f;
     [SerializeField] private float acceleration = 40f;
     [SerializeField] private float turnSpeed = 720f;
-    [SerializeField] private float jumpForce = 5f;
-    [SerializeField] private float groundCheckDistance = 1.1f;
 
     [Header("Kutu Taşıma (Carrying)")]
     [SerializeField] private Transform carryPoint;
@@ -24,13 +22,10 @@ public class PlayerMove : MonoBehaviour
     private InputAction moveAction;
     private Vector3 direction;
     private float grip = 1f;
-    private bool isGrounded;
-    private PlayerAnimator anim;   // W09: shows the jump
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
-        anim = GetComponent<PlayerAnimator>();
         if (InputSystem.actions != null)
         {
             moveAction = InputSystem.actions.FindAction("Move");
@@ -67,25 +62,15 @@ public class PlayerMove : MonoBehaviour
             if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed) input.x -= 1f;
             if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed) input.x += 1f;
         }
+#if ENABLE_LEGACY_INPUT_MANAGER
         else
         {
             input.x = Input.GetAxisRaw("Horizontal");
             input.y = Input.GetAxisRaw("Vertical");
         }
+#endif
 
         direction = new Vector3(input.x, 0f, input.y).normalized;
-
-        // Zıplama Lazer Kontrolü
-        isGrounded = Physics.Raycast(transform.position, Vector3.down, groundCheckDistance);
-
-        // Zıplama İşlemi
-        bool jumpPressed = (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) || Input.GetKeyDown(KeyCode.Space);
-        if (jumpPressed && isGrounded && rb != null)
-        {
-            rb.linearVelocity = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z);
-            rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
-            if (anim != null) anim.Jumped();   // W09: and the body shows it
-        }
     }
 
     void FixedUpdate()
