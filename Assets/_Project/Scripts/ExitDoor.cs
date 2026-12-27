@@ -5,31 +5,59 @@ using UnityEngine.SceneManagement;
 public class ExitDoor : MonoBehaviour
 {
     [Header("Bölüm Geçişi")]
-    [Tooltip("Bu bölüm bittiğinde yüklenecek sahnenin adı.")]
     [SerializeField] private string nextSceneName = "bolum-2";
-
-    [Tooltip("Yeni sahneye geçmeden önce beklenecek süre.")]
     [SerializeField] private float delayBeforeNextScene = 1.5f;
-
-    [Tooltip("Skor sistemi için Round referansı.")]
     [SerializeField] private Round round;
 
-    [Header("W10: teslim kutlaması")]
+    [Header("W10: Teslim Kutlaması")]
     [SerializeField] private ParticleSystem burstPrefab;
     [SerializeField] private Popup popupPrefab;
 
+    [Header("Kazanma Baloncuk Efekti")]
+    [SerializeField] private ParticleSystem winBubbles;
+
     private bool levelFinished = false;
 
-    // W10: altın parçacık ve yükselen "+puan", eserin olduğu yerde
+    // Kazanma baloncuklarını çalıştırır.
+    // Oyun dursa bile efekt devam eder.
+    private void PlayWinBubbles()
+    {
+        if (winBubbles != null)
+        {
+            var main = winBubbles.main;
+            main.useUnscaledTime = true;
+
+            winBubbles.Clear();
+            winBubbles.Play();
+        }
+        else
+        {
+            Debug.LogWarning("WinBubbles referansı atanmamış!");
+        }
+    }
+
+    // Eser teslim kutlaması
     private void Celebrate(ArtPiece art)
     {
         Vector3 spot = art.transform.position;
-        int points = art.TryGetComponent<EsyaOzellikleri>(out var esya) ? esya.agirlik : 1;
 
-        if (burstPrefab != null) Instantiate(burstPrefab, spot, Quaternion.identity);
+        int points = art.TryGetComponent<EsyaOzellikleri>(
+            out var esya
+        ) ? esya.agirlik : 1;
+
+        if (burstPrefab != null)
+        {
+            Instantiate(burstPrefab, spot, Quaternion.identity);
+        }
+
         if (popupPrefab != null)
         {
-            Popup popup = Instantiate(popupPrefab, spot, Quaternion.identity);
+            Popup popup = Instantiate(
+                popupPrefab,
+                spot,
+                Quaternion.identity
+            );
+
             popup.Show(round != null ? "+" + points : "+1");
         }
     }
@@ -64,11 +92,9 @@ public class ExitDoor : MonoBehaviour
 
                 if (art != null)
                 {
-                    // Eser teslim edildiğinde sayacı artır.
                     CountDeliveredArtifact();
                     Celebrate(art);
 
-                    // Eserin ağırlığına göre puan ver.
                     if (round != null)
                     {
                         int points = art.TryGetComponent<EsyaOzellikleri>(
@@ -86,6 +112,8 @@ public class ExitDoor : MonoBehaviour
                 {
                     thief.hasEscaped = true;
                     levelFinished = true;
+
+                    PlayWinBubbles();
 
                     Debug.Log(
                         "<color=green>[MÜZEDEKİ HIRSIZ] " +
@@ -118,8 +146,17 @@ public class ExitDoor : MonoBehaviour
 
                 if (art != null)
                 {
-                    // Eser teslim edildiğinde sayacı artır.
                     CountDeliveredArtifact();
+                    Celebrate(art);
+
+                    if (round != null)
+                    {
+                        int points = art.TryGetComponent<EsyaOzellikleri>(
+                            out var esya
+                        ) ? esya.agirlik : 1;
+
+                        round.AddPoints(points);
+                    }
 
                     Destroy(art.gameObject);
                 }
@@ -130,10 +167,17 @@ public class ExitDoor : MonoBehaviour
                     pm.hasEscaped = true;
                     levelFinished = true;
 
+                    PlayWinBubbles();
+
                     Debug.Log(
                         "<color=green>[MÜZEDEKİ HIRSIZ] " +
                         "TEBRİKLER! TÜM ESERLERİ TESLİM ETTİNİZ!</color>"
                     );
+
+                    if (round != null)
+                    {
+                        round.EndRound("Kaçtın!");
+                    }
 
                     TriggerNextLevel();
                 }
