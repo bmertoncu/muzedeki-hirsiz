@@ -212,6 +212,7 @@ public class CameraOcclusionController : MonoBehaviour
             RaycastHit hit = hits[i];
             Collider col = hit.collider;
             if (col == null) continue;
+            if (col.gameObject.layer == 2) continue;   // görünmez duvarlar (Ignore Raycast)
 
             // Ignore target itself and its children
             if (col.transform == target || col.transform.IsChildOf(target)) continue;
