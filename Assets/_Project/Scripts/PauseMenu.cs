@@ -55,6 +55,10 @@ public class PauseMenu : MonoBehaviour
     public void MainMenu()
     {
         Time.timeScale = 1f;
-        SceneManager.LoadScene(mainMenuSceneName);
+        // Ana menü sahnesi henüz yok: yoksa listedeki ilk sahneye (bolum-1) dön
+        if (Application.CanStreamedLevelBeLoaded(mainMenuSceneName))
+            SceneManager.LoadScene(mainMenuSceneName);
+        else
+            SceneManager.LoadScene(0);
     }
 }

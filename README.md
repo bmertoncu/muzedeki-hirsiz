@@ -6,6 +6,10 @@ Müzeye giren bir hırsızı yönetiyoruz: sanat eserlerini alıp çıkış kap�
 Yolda güvenlik kameraları, devriye gezen güvenlik görevlileri ve kaygan ıslak zeminler var.
 Kameranın görüş alanına eser taşırken girersek eser kafamızdan düşer.
 
+**Tür:** A (Carry & Deliver).
+
+**Ana döngü:** Eseri bul, üstüne yürüyüp başının üstüne al, kameralara ve görevlilere yakalanmadan çıkış kapısına götür, teslim et, sıradaki esere dön. Ağır eser daha çok puan getirir ama zıplamayı alçaltır.
+
 ## Nasıl çalıştırılır
 1. Unity Hub ile projeyi aç (Unity 6000.3.25f1).
 2. `Assets/_Project/Scenes/bolum-1` sahnesini aç ve Play'e bas.
@@ -18,6 +22,10 @@ Kameranın görüş alanına eser taşırken girersek eser kafamızdan düşer.
 | W A S D / oklar | Hareket |
 | Space | Zıpla |
 | E | Taşıdığın eseri bırak |
+| Esc | Duraklat (bolum-3) |
+| R | Süre bitince tekrar oyna (bolum-1, bolum-2) |
+
+`bolum-1` ve `bolum-2`'de süre bitince teslim edilen eser sayısını ve o bölümün en iyi sonucunu gösteren bitiş ekranı açılır.
 
 Ağır eser taşırken (hırsız 1 + eser ağırlığı toplamı 4 ve üstü) zıplama alçalır.
 
@@ -63,10 +71,10 @@ Oyundaki temel eylemler ve etkileştikleri unsurlar:
 
 ## W04-W05: Hissiyat Notları (Feel Notes)
 ### Hareket ve zıplama sayıları
-- **Hareket hızı (`moveSpeed = 6` / `maxSpeed = 5`):** Haritayı sıkmadan geçecek kadar hızlı, ancak kamera konilerinin ve devriye görevlilerinin zamanlamasını okumaya izin verecek kadar kontrollü.
+- **Hareket hızı (`moveSpeed = 6`, bolum-1'de 6.5 / `main` sahnesinde `maxSpeed = 5`):** Haritayı sıkmadan geçecek kadar hızlı, ancak kamera konilerinin ve devriye görevlilerinin zamanlamasını okumaya izin verecek kadar kontrollü.
 - **İvmelenme (`acceleration = 12` / `40`):** Hızlı tepki verir ama yön değiştirirken küçük bir akışkanlık bırakır; kaygan zeminde `grip` çarpanı ile belirgin şekilde yumuşar.
 - **Dönüş hızı (`rotationSpeed = 14` / `turnSpeed = 720`):** Hırsız baktığı yönü anında belli eder, köşe dönüşlerinde gecikme hissettirmez.
-- **Zıplama kuvveti (`jumpForce = 6.5`, ağır yükte `lowJumpForce = 0.5`; `main` sahnesinde `PlayerJump.jumpForce = 5`):** Normalde net ve tok bir sıçrama verir; ağır eser taşırken zıplamayı kısıtlayarak rota seçimine anlam katar.
+- **Zıplama kuvveti (`jumpForce = 6.5`, ağır yükte `lowJumpForce`: bolum-1'de 1.5, bolum-2/3'te 2; `main` sahnesinde `PlayerJump.jumpForce = 5`):** Normalde net ve tok bir sıçrama verir; ağır eser taşırken zıplamayı kısıtlayarak rota seçimine anlam katar.
 - **Kaygan zemin sürtünmesi (`WetFloor.grip = 0.3`, `Slippery.grip = 0.04`):** Islak zeminde savrulma hissi verir ama tamamen kontrolsüz değildir; buz şeridinde ise (`0.04`) giriş yönünü önceden planlamak gerekir.
 
 ### Kamera ayarları
@@ -78,9 +86,11 @@ Oyundaki temel eylemler ve etkileştikleri unsurlar:
 - **Yeniden doğma süresi (`CargoSpawner.delay = 4 sn`):** Aynı noktada bekleyip puan kasmayı engeller, oyuncuyu haritadaki diğer kargo noktalarına yönlendirir.
 - **Müze ağırlık eşiği (`hirsizAgirligi 1 + eser agirlik >= 4`):** Turkuaz hafif eserlerde (`agirlik = 1`, toplam `2`) normal zıplama korunur; turuncu ağır eserlerde (`agirlik = 3`, toplam `4`) zıplama alçalır ve oyuncu ıslak zemin/kamera rotasında daha dikkatli olmak zorunda kalır.
 
+**Test eden ne seçti:** _(test sonucu yazılacak)_
+
 ## W09: Animasyon Hissi Notları (Freeze-Frame Test)
 - **Root + Visual ayrımı:** Fizik ve çarpışma kök objede (`Hirsiz_Karakter` / `Player`), animasyonlar ayak hizasındaki (`0, -1, 0`) `Visual` çocuğunda çalışır (`Apply Root Motion` kapalı).
-- **Bekleme (`Courier_Idle`):** Hafif nefes alma (Scale Y `1.0 → 1.05 → 1.0`) — karakterin canlı ve komuta hazır olduğunu gösterir.
+- **Bekleme (`Courier_Idle`):** Hafif nefes alma (Scale `1.0 → 1.05 → 1.0`) — karakterin canlı ve komuta hazır olduğunu gösterir.
 - **Yürüme (`Courier_Walk`):** Sağa-sola paytak sallanma (Rotation Z `+6° / -6°`, `Has Exit Time` kapalı, geçiş `0.1 sn`) — hareket yönü ve hızını uzaktan kamerada bile okunaklı kılar.
 - **Zıplama (`Courier_Jump`):** Kalkışta uzama (`0.8 × 1.25`), inişte ezilme (`1.15 × 0.85`), döngüsüz (`Loop Time` kapalı) — zıplama anını net biçimde ayırır.
 - **İrkilme (`Hirsiz_Irkilme`):** Kamera veya görevliye yakalanınca `Hit` tetikleyicisiyle oynar.
@@ -140,5 +150,11 @@ Derste yapay zeka kullanımının belirtilmesi gerektiği için not düşüyoruz
 - Ders slaytları ve örnek proje: Dr. Mehmet Kurucan, CIF417 Game Design and Development.
 - Unity paketleri: Cinemachine, Input System, TextMeshPro, Universal Render Pipeline.
 
-## Ekip
-GitHub kullanıcıları: bmertoncu (Burak Mert), direncpola, gozukucuksude, eylulazarr, N. Barbaros.
+## Ekip ve kim ne yaptı
+| Üye (GitHub) | Yaptıkları (commit geçmişinden) |
+|---|---|
+| bmertoncu (Burak Mert) | Bölüm 1 ve 2 sahneleri, eser alma/bırakma, koni görüşlü güvenlik kameraları, bölüm geçişi, açı değiştiren kamera, animasyonların bölüm 1-2'ye eklenmesi, eser ses efektleri, görevlilerin duvar arkasını görmemesi, ders sahnesine `PlayerJump` ve ses/teslim efektleri, README notları |
+| direncpola | Zıplama, ağırlıklı zıplama (bolum-2), arka plan müziği, nefes alma animasyonu, bitiş ekranında eser sayısı |
+| gozukucuksude | Duvarlar ve lambalar, kılıç eseri, süre sayacı, eser sayacı, duraklatma menüsü |
+| eylulazarr | Duvar, `Sweeper` güncellemesi, materyal düzenlemesi |
+| N. Barbaros | Tetikleyiciler, hızlanma, E ile bırakma, devriye, takip kamerası, kargo pad'leri, HUD ve tur sayacı, karakter animasyonları, bolum-3, ses mixer'i ve teslim efekti, düşman ve dalgalar |
