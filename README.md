@@ -86,7 +86,7 @@ Oyundaki temel eylemler ve etkileştikleri unsurlar:
 - **Yeniden doğma süresi (`CargoSpawner.delay = 4 sn`):** Aynı noktada bekleyip puan kasmayı engeller, oyuncuyu haritadaki diğer kargo noktalarına yönlendirir.
 - **Müze ağırlık eşiği (`hirsizAgirligi 1 + eser agirlik >= 4`):** Turkuaz hafif eserlerde (`agirlik = 1`, toplam `2`) normal zıplama korunur; turuncu ağır eserlerde (`agirlik = 3`, toplam `4`) zıplama alçalır ve oyuncu ıslak zemin/kamera rotasında daha dikkatli olmak zorunda kalır.
 
-**Test eden ne seçti:** _(test sonucu yazılacak)_
+**Test eden ne seçti:** ağırlığa bakmadan en yakındaki eseri alıyorlar.
 
 ## W09: Animasyon Hissi Notları (Freeze-Frame Test)
 - **Root + Visual ayrımı:** Fizik ve çarpışma kök objede (`Hirsiz_Karakter` / `Player`), animasyonlar ayak hizasındaki (`0, -1, 0`) `Visual` çocuğunda çalışır (`Apply Root Motion` kapalı).
@@ -96,6 +96,8 @@ Oyundaki temel eylemler ve etkileştikleri unsurlar:
 - **İrkilme (`Hirsiz_Irkilme`):** Kamera veya görevliye yakalanınca `Hit` tetikleyicisiyle oynar.
 - **Bitiş ekranı (`GameOver_Show`):** `Canvas Group` Alpha + Scale animasyonu `Update Mode: Unscaled Time` ile çalıştığı için `Time.timeScale = 0` iken bile yumuşakça açılır.
 
+**Dondurma testi sonucu:** test eden bekleme, yürüme ve zıplama pozlarını bildi; irkilme pozunu bilemedi.
+
 ## W10: Ses ve geri bildirim
 - **Ses efektleri:** eser alma, bırakma, teslim, yakalanma (kameraya girme), zıplama, bitiş
 - **Müzik:** döngülü arka plan müziği, bölümler arasında kesilmeden devam eder
@@ -103,12 +105,12 @@ Oyundaki temel eylemler ve etkileştikleri unsurlar:
 - **Audio Mixer (`GameMixer`):** `Music` ve `SFX` grupları
 - **Ses ayarı:** bitiş ekranında iki slider (Müzik ve Efekt). Seçilen değer `PlayerPrefs` ile kaydedilir, oyun yeniden açılınca hatırlanır
 
-### Geri bildirim notları (testlerden sonra doldurulacak)
+### Geri bildirim notları (test sonuçları)
 **Gözler kapalı testi** (sadece sese bakarak oynamak):
-- Eser alma, teslim ve yakalanma sesleri ayırt ediliyor mu? _(test sonucu yazılacak)_
+- Eser alma, teslim ve yakalanma sesleri ayırt ediliyor mu? Evet.
 
 **Sessiz test** (sesi kapatıp oynamak):
-- Sadece görüntüden ne olduğu anlaşılıyor mu? _(test sonucu yazılacak)_
+- Sadece görüntüden ne olduğu anlaşılıyor mu? Evet.
 
 ## W11: Düşmanlar ve dalgalar
 
@@ -131,16 +133,12 @@ Hırsız 6 m/s koşar, bu yüzden en hızlı görevliden bile kaçılabilir.
 - **Devriye:** Kovalamadığı zaman 4 devriye noktasından birini rastgele seçip oraya yürür.
 - **Dalgalar:** Bolum-3'te 3 kapıdan dalgalar gelir. Ekranın üstünde "Dalga 1/3" yazar ve uyarı sesi çalar.
 
-### Difficulty notes (üç tur testinden sonra doldurulacak)
-Her tur 120 sn, teslim sayıları süreyi 3 parçaya bölerek yazılacak:
+### Difficulty notes (`bolum-3`)
+Tur süresi 120 sn, 4 eser var.
 
-| Tur | 0:00-0:40 | 0:40-1:20 | 1:20-2:00 | Not |
-|---|---|---|---|---|
-| 1 | _yazılacak_ | _yazılacak_ | _yazılacak_ | |
-| 2 | _yazılacak_ | _yazılacak_ | _yazılacak_ | |
-| 3 | _yazılacak_ | _yazılacak_ | _yazılacak_ | |
-
-Değerlendirme: son bölümde ilk bölümle aynı sayıda teslim varsa eğri düz (dalgaları güçlendir). Son bölümde hiç teslim yoksa duvar (son dalgayı küçült/yavaşlat). Turlar arası toplam artıyorsa eğri doğru. Neyi değiştirdiğimiz: _yazılacak_
+- **Test sonucu:** bir oyuncu bölümü sürenin bitmesine 6 sn kala tamamladı (4 eserin hepsi, yaklaşık 1:54'te).
+- **Değerlendirme:** son teslim son üçte birlik dilimde (1:20-2:00) yapıldı, yani son dalga geçilemez bir duvar değil. Süre ise sıkı: çok az pay kalıyor.
+- **Değişiklik:** dalga değerleri olduğu gibi kaldı (hızlar 3.2, 3.8, 4.4 m/s).
 
 ## Yapay zeka kullanımı
 Derste yapay zeka kullanımının belirtilmesi gerektiği için not düşüyoruz: proje boyunca bazı bölümlerde (kod açıklama, hata ayıklama, çalışma notları, bazı kod parçaları) Claude (Anthropic) yardımcı olarak kullanıldı. Hangi kodların nasıl çalıştığını ekip olarak açıklayabiliriz.

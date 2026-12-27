@@ -15,6 +15,9 @@ public class ArtPiece : MonoBehaviour
         pickupTrigger = GetComponent<SphereCollider>();
     }
 
+    private const float StuckHeight = 3.5f; // bundan yüksekte kalan esere ulaşılamaz
+    private Vector3 dropPoint;              // bırakıldığı yer (kafanın üstü)
+
     public bool CanBePickedUp()
     {
         return Time.time >= canPickUpAt;
@@ -22,6 +25,8 @@ public class ArtPiece : MonoBehaviour
 
     public void PickUp(Transform carryPoint)
     {
+        CancelInvoke(nameof(Unstick));
+
         if (rb != null)
             rb.isKinematic = true;
 
@@ -41,6 +46,7 @@ public class ArtPiece : MonoBehaviour
 
     public void Drop()
     {
+        dropPoint = transform.position;
         transform.SetParent(null);
 
         if (solidCollider != null)
@@ -59,5 +65,18 @@ public class ArtPiece : MonoBehaviour
 
         // Eserin tekrar hemen alınmasını engeller.
         canPickUpAt = Time.time + 0.6f;
+
+        // 2 saniye sonra hâlâ yukarıdaysa (duvar üstü vb.) yere indir
+        Invoke(nameof(Unstick), 2f);
+    }
+
+    private void Unstick()
+    {
+        if (rb == null || transform.position.y <= StuckHeight) return;
+
+        rb.linearVelocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
+        rb.position = new Vector3(dropPoint.x, 1.5f, dropPoint.z);
+        transform.position = rb.position;
     }
 }

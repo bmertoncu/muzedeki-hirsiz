@@ -27,11 +27,14 @@ public static class InvisibleWalls
             top.transform.SetParent(wall.transform, false);
 
             // duvar ölçeklendirilmiş: metreyi duvarın kendi birimine çevir
-            float height = ExtraHeight / wall.transform.lossyScale.y;
-            float wallTop = wall.center.y + wall.size.y / 2f;
+            float extra = ExtraHeight / wall.transform.lossyScale.y;
+            float wallBottom = wall.center.y - wall.size.y / 2f;
+
+            // tek parça: duvarın dibinden başlar. Arada ek yeri olursa eser oraya sıkışabiliyor
+            float height = wall.size.y + extra;
 
             BoxCollider box = top.AddComponent<BoxCollider>();
-            box.center = new Vector3(wall.center.x, wallTop + height / 2f, wall.center.z);
+            box.center = new Vector3(wall.center.x, wallBottom + height / 2f, wall.center.z);
             box.size = new Vector3(wall.size.x, height, wall.size.z);
         }
     }
